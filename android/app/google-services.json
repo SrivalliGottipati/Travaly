@@ -1,0 +1,90 @@
+{
+  "project_info": {
+    "project_number": "49611620699",
+    "project_id": "mytravaly-app-c2dd5",
+    "storage_bucket": "mytravaly-app-c2dd5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:49611620699:android:958b863cf384b5b6379a7e",
+        "android_client_info": {
+          "package_name": "com.test"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "49611620699-jig87eidfbhr08f2j9aur541rgmupvrq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.test",
+            "certificate_hash": "b3b0101f9b7267b1afea85ea3c725c274f887062"
+          }
+        },
+        {
+          "client_id": "49611620699-vqnngablk7jhjpgkjcqes86icldgegph.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxYLfPQy150eecy9PE9eNEHA7RCmG9DG4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "49611620699-vqnngablk7jhjpgkjcqes86icldgegph.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "49611620699-7abif7lkogpgfdlorf9hitk207lovhu0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.test"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:49611620699:android:7913683bbfaff88f379a7e",
+        "android_client_info": {
+          "package_name": "com.testapplication.mytravarly_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "49611620699-vqnngablk7jhjpgkjcqes86icldgegph.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxYLfPQy150eecy9PE9eNEHA7RCmG9DG4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "49611620699-vqnngablk7jhjpgkjcqes86icldgegph.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "49611620699-7abif7lkogpgfdlorf9hitk207lovhu0.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.test"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
