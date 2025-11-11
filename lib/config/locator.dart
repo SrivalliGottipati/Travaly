@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../core/network/api_client.dart';
 import '../data/repositories/app_settings_repository.dart';
 import '../data/repositories/auth_repository.dart';
+import '../data/repositories/booking_repository.dart';
 import '../data/repositories/device_repository.dart';
 import '../data/repositories/hotel_repository.dart';
 import '../data/repositories/property_repository.dart';
@@ -29,6 +30,8 @@ Future<void> init() async {
   sl.registerLazySingleton<SearchRepository>(() => SearchRepository());
   sl.registerLazySingleton<PropertyRepository>(() => PropertyRepository());
   sl.registerLazySingleton<AppSettingsRepository>(() => AppSettingsRepository());
+  sl.registerLazySingleton<BookingRepository>(() => BookingRepository());
+
 
   sl.registerFactory<PropertyBloc>(() => PropertyBloc(sl())); // ✅ FIX: register PropertyBloc
 

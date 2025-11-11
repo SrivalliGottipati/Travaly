@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../data/repositories/hotel_repository.dart';
 import '../../../config/locator.dart';
 import '../../bloc/hotel_details/hotel_detail_bloc.dart';
 import '../../widgets/shimmer_widgets.dart';
+import '../booking/booking_screen.dart';
 
 class HotelDetailScreen extends StatefulWidget {
   final String hotelId;
@@ -30,10 +30,6 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
     if (mounted) setState(() => _visitorToken = token);
   }
 
-  bool _validLatLng(double? lat, double? lng) {
-    return lat != null && lng != null && lat != 0 && lng != 0 && !lat.isNaN && !lng.isNaN;
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_visitorToken == null) {
@@ -44,117 +40,167 @@ class _HotelDetailScreenState extends State<HotelDetailScreen> {
       create: (_) => HotelDetailBloc(HotelRepository())
         ..add(LoadHotelDetail(visitorToken: _visitorToken!, hotelId: widget.hotelId)),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8F8FA),
+        appBar: AppBar(
+          title: const Text("Details",style: TextStyle(color: Colors.white),),
+          backgroundColor: AppColors.primary,
+          elevation: 0,
+        ),
         body: BlocBuilder<HotelDetailBloc, HotelDetailState>(
           builder: (context, state) {
             if (state is HotelDetailLoading) return const HotelDetailShimmer();
 
             if (state is HotelDetailLoaded) {
               final h = state.hotel;
-
-              final image = (h.imageUrl?.isNotEmpty ?? false)
-                  ? Image.network(h.imageUrl!,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Image.asset("assets/placeholder.png", fit: BoxFit.cover))
-                  : Image.asset("assets/placeholder.png", fit: BoxFit.cover);
-
               final rating = (h.rating ?? 0).toDouble();
               final price = h.price ?? 0.0;
 
-              return CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    pinned: true,
-                    expandedHeight: 240,
-                    flexibleSpace: FlexibleSpaceBar(
-                      background: image,
-                      title: Text(
-                        h.propertyName ?? "Hotel",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+              return ListView(
+                children: [
+                  // Hero Image
+                  ClipRRect(
+                    // borderRadius: const BorderRadius.only(
+                    //   bottomLeft: Radius.circular(26),
+                    //   bottomRight: Radius.circular(26),
+                    // ),
+                    child: Image.network(
+                      h.imageUrl ?? "",
+                      height: 260,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) =>
+                          Image.asset("assets/placeholder.png", height: 260, fit: BoxFit.cover),
                     ),
                   ),
 
-                  SliverToBoxAdapter(
-                    child: Padding(
+                  const SizedBox(height: 18),
+
+                  // Hotel Name & Info
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          h.propertyName ?? "Hotel",
+                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.star, color: Color(0xFFFFB300), size: 18),
+                            const SizedBox(width: 6),
+                            Text(rating.toStringAsFixed(1),
+                                style: const TextStyle(fontSize: 15)),
+                            const SizedBox(width: 12),
+                            Text(
+                              "${h.city ?? ""}, ${h.state ?? ""}, ${h.country ?? ""}",
+                              style: TextStyle(color: Colors.grey.shade600),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          "₹${price.toStringAsFixed(0)} / night",
+                          style: const TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.bold, color: AppColors.primary),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 26),
+
+                  // Amenities Section
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: const Text("Amenities",
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  ),
+                  const SizedBox(height: 12),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: (h.amenities ?? [])
+                          .map((a) => Chip(
+                        backgroundColor: Colors.white,
+                        label: Text(a),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      ))
+                          .toList(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  // Clean Location Card (No Map)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: Container(
                       padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(color: Colors.black12.withOpacity(0.06), blurRadius: 8)
+                        ],
+                      ),
+                      child: Row(
                         children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.star, color: Colors.amber, size: 18),
-                              const SizedBox(width: 4),
-                              Text(rating.toStringAsFixed(1)),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-
-                          Text(
-                            "${h.city ?? ""}, ${h.state ?? ""}, ${h.country ?? ""}",
-                            style: const TextStyle(color: AppColors.grey),
-                          ),
-
-                          const SizedBox(height: 12),
-                          Text(
-                            "₹${price.toStringAsFixed(0)} / night",
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                          ),
-
-                          const SizedBox(height: 18),
-                          Text("Amenities", style: Theme.of(context).textTheme.headlineSmall),
-                          const SizedBox(height: 8),
-
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: (h.amenities ?? [])
-                                .map((a) => Chip(label: Text(a), backgroundColor: AppColors.backgroundLight))
-                                .toList(),
-                          ),
-
-                          const SizedBox(height: 25),
-                          Text("Location", style: Theme.of(context).textTheme.headlineSmall),
-                          const SizedBox(height: 8),
-
-                          // ✅ SAFE MAP BLOCK
-                          _validLatLng(h.latitude, h.longitude)
-                              ? SizedBox(
-                            height: 220,
-                            child: GoogleMap(
-                              initialCameraPosition: CameraPosition(
-                                target: LatLng(h.latitude!, h.longitude!),
-                                zoom: 14,
-                              ),
-                              markers: {
-                                Marker(
-                                  markerId: MarkerId(h.propertyCode ?? "property"),
-                                  position: LatLng(h.latitude!, h.longitude!),
-                                  infoWindow: InfoWindow(title: h.propertyName),
-                                ),
-                              },
-                              zoomControlsEnabled: false,
+                          const Icon(Icons.location_on, color: AppColors.primary, size: 26),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              "${h.city ?? ""}, ${h.state ?? ""}, ${h.country ?? ""}",
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                             ),
                           )
-                              : Container(
-                            height: 220,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                                color: Colors.grey.shade200, borderRadius: BorderRadius.circular(12)),
-                            child: const Text("📍 Location unavailable"),
-                          ),
-
-                          const SizedBox(height: 16),
                         ],
                       ),
                     ),
                   ),
+
+                  const SizedBox(height: 36),
+
+                  // Book Now Button - FIXED
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => BookingScreen(
+                                hotelId: h.propertyCode!,
+                                hotelName: h.propertyName!,
+                                price: price,
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: const Text(
+                          "Book Now",
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 40),
                 ],
               );
-            }
-
-            if (state is HotelDetailError) {
-              return Center(child: Text(state.message, style: const TextStyle(color: Colors.red)));
             }
 
             return const SizedBox();

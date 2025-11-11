@@ -176,7 +176,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text("Search Stays", style: TextStyle(fontWeight: FontWeight.w600)), backgroundColor: AppColors.primary, elevation: 0),
+      appBar: AppBar(title: const Text("Search Stays", style: TextStyle(fontWeight: FontWeight.w600,color: Colors.white)), backgroundColor: AppColors.primary, elevation: 0),
       body: Column(
         children: [
           Padding(
